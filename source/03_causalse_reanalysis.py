@@ -110,6 +110,14 @@ def main():
         for label, mask in [("low", cx <= cx_med), ("high", cx > cx_med)]:
             m, lo, hi = boot_ci(d[mask.to_numpy()], rng)
             print(f"      CATE {label:4s} complexity (split at median {cx_med:g}): {m:+.4f}  [{lo:+.4f}, {hi:+.4f}]")
+        # effect modification: CI for the difference between the two CATEs
+        # (own generator, so the numbers printed elsewhere do not change)
+        rng_mod = np.random.default_rng(SEED + 1)
+        d_lo, d_hi = d[(cx <= cx_med).to_numpy()], d[(cx > cx_med).to_numpy()]
+        bd = (rng_mod.choice(d_lo, (N_BOOT, len(d_lo))).mean(axis=1)
+              - rng_mod.choice(d_hi, (N_BOOT, len(d_hi))).mean(axis=1))
+        print(f"      CATE difference low - high: {d_lo.mean() - d_hi.mean():+.4f}  "
+              f"[{np.percentile(bd, 2.5):+.4f}, {np.percentile(bd, 97.5):+.4f}]")
 
     print("\n== Stage 4: refutations of the paired estimates")
     for t, d in diffs.items():
