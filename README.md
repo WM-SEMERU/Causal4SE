@@ -40,6 +40,26 @@ pip install -r requirements.txt
 ```
 ## Running the python notebook at VS Code
 ![alt text](image.png)
+
+## Reproducing the CausalSE paper results
+
+`source/03_causalse_reanalysis.py` reproduces every number that the CausalSE paper adds to the original analysis of notebook 02:
+
+- Tables 2 and 4: snippet, prompt, and generated-code features as median [IQR], min, and max
+- Stage 1: the balance check (the template is independent of snippet attributes)
+- Stage 3: paired total effects of templates T1 and T2 against the control, with 95% bootstrap confidence intervals, and conditional effects by complexity, with a confidence interval for their difference
+- Stage 4: placebo and half-sample refutations of the paired estimates
+- Section 7.3: the number of snippets needed for 80% power, paired and unpaired
+
+It reads the same input as notebook 02, the `semeru/causal-se` dataset on Hugging Face, and uses fixed random seeds.
+
+```
+cd source
+python 03_causalse_reanalysis.py --cache-dir ../../datax
+```
+
+To run without network access, pass a local copy of the dataset file instead: `--parquet path/to/treatments.parquet`.
+
 ## Analysis Approach
 
 
